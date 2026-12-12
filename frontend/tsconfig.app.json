@@ -1,0 +1,1 @@
+{"compilerOptions":{"lib":["ES2022","DOM"],"module":"preserve","moduleResolution":"bundler","outDir":"./dist/out-tsc","strict":true,"target":"ES2022","types":[]},"extends":"./tsconfig.json","files":["src/main.ts"],"include":["src/**/*.ts"]}
