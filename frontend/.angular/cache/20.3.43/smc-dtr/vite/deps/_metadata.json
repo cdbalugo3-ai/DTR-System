@@ -7,76 +7,76 @@
     "@angular/common": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
       "file": "@angular_common.js",
-      "fileHash": "a23b99ff",
+      "fileHash": "c15277ec",
       "needsInterop": false
     },
     "@angular/common/http": {
       "src": "../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
       "file": "@angular_common_http.js",
-      "fileHash": "2df169e6",
+      "fileHash": "b46dbbff",
       "needsInterop": false
     },
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "7b346f00",
+      "fileHash": "0b2f5029",
       "needsInterop": false
     },
     "@angular/forms": {
       "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
       "file": "@angular_forms.js",
-      "fileHash": "31df4a39",
+      "fileHash": "5bcef56f",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "bbf629f7",
+      "fileHash": "03e33b91",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "19d77335",
+      "fileHash": "22f91679",
       "needsInterop": false
     },
     "jsqr": {
       "src": "../../../../../../node_modules/jsqr/dist/jsQR.js",
       "file": "jsqr.js",
-      "fileHash": "b2f13f6b",
+      "fileHash": "bfadaba8",
       "needsInterop": true
     },
     "qrcode": {
       "src": "../../../../../../node_modules/qrcode/lib/browser.js",
       "file": "qrcode.js",
-      "fileHash": "3975f6f8",
+      "fileHash": "41aedbfb",
       "needsInterop": true
     },
     "rxjs": {
       "src": "../../../../../../node_modules/rxjs/dist/esm5/index.js",
       "file": "rxjs.js",
-      "fileHash": "1821338b",
+      "fileHash": "e898f1b4",
       "needsInterop": false
     },
     "zone.js": {
       "src": "../../../../../../node_modules/zone.js/fesm2015/zone.js",
       "file": "zone__js.js",
-      "fileHash": "d48f5d53",
+      "fileHash": "0c3f27ce",
       "needsInterop": true
     }
   },
   "chunks": {
-    "chunk-XT3NVJ6V": {
-      "file": "chunk-XT3NVJ6V.js"
+    "chunk-ZI6EH3AV": {
+      "file": "chunk-ZI6EH3AV.js"
     },
-    "chunk-XLJQXDRK": {
-      "file": "chunk-XLJQXDRK.js"
+    "chunk-6NSRZB6M": {
+      "file": "chunk-6NSRZB6M.js"
     },
-    "chunk-SDYUY57G": {
-      "file": "chunk-SDYUY57G.js"
+    "chunk-ULH543EJ": {
+      "file": "chunk-ULH543EJ.js"
     },
-    "chunk-JS2U2XXX": {
-      "file": "chunk-JS2U2XXX.js"
+    "chunk-BWX6WDPF": {
+      "file": "chunk-BWX6WDPF.js"
     },
     "chunk-Q6QNLMUX": {
       "file": "chunk-Q6QNLMUX.js"

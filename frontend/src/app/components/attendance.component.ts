@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, AuthService } from '../core/auth.service';
+import { ApiService, AuthService, apiUrl } from '../core/auth.service';
 import { PeriodService } from '../core/period.service';
 @Component({
   selector: 'app-attendance', standalone: true, imports: [CommonModule, FormsModule],
@@ -18,7 +18,7 @@ import { PeriodService } from '../core/period.service';
     <p style="text-align:center;color:var(--muted);font-size:.85rem">● = late (small red dot, next to the time) &nbsp;·&nbsp; red cell = outside the accepted window &nbsp;·&nbsp; credited hours are capped at 8 per day for Regular employees</p>
     <table><tr><th>Employee</th><th>Type</th><th>Schedule</th><th>Status</th><th>Pairs</th><th>Total (credited)</th><th *ngIf="auth.role==='superuser'"></th></tr>
     <tr *ngFor="let e of day().perEmployee"><td>{{e.full_name}} ({{e.employee_number}})</td><td>{{e.attendance_type}}</td><td>{{e.work_schedule === 'hs' ? 'HS 7–12 / 1–5' : '8–12 / 1–5'}}</td>
-    <td><span class="badge" *ngIf="e.countedPresent">Present</span><span class="badge red" *ngIf="e.status==='absent'">Absent</span><span class="badge" *ngIf="e.status==='off-duty'">Off duty</span><span *ngIf="e.presentNoLogout"> — no log out yet</span></td>
+    <td><span class="badge" *ngIf="e.countedPresent">Present</span><span class="badge red" *ngIf="e.status==='absent'">Absent</span><span class="badge" *ngIf="e.status==='off-duty'">Off duty</span><span class="badge" *ngIf="e.status==='not-yet-recorded'">Not yet recorded</span><span *ngIf="e.presentNoLogout"> — no log out yet</span></td>
     <td><span *ngFor="let p of e.pairs"><span [class.out-window]="p.inOutOfWindow">{{p.timeIn}}<span class="late-dot" *ngIf="p.inLate"> ●</span></span>–<span [class.out-window]="p.outOutOfWindow">{{p.timeOut || '…'}}</span>; </span></td><td>{{e.totalHours}}</td>
     <td *ngIf="auth.role==='superuser'"><button (click)="openManual(e)">Add / edit logout</button></td></tr></table>
   </div>
@@ -49,7 +49,7 @@ import { PeriodService } from '../core/period.service';
     <p *ngIf="csvResult()">Imported {{csvResult().imported}} · Failed {{csvResult().failed}}</p>
   </div>
 
-  <div style="text-align:center;margin-top:1rem"><a [href]="'/api/attendance/export?date='+period.date()"><button>Download CSV</button></a></div>
+  <div style="text-align:center;margin-top:1rem"><a [href]="apiUrl('/api/attendance/export?date='+period.date())"><button>Download CSV</button></a></div>
 
   <!-- Superuser manual logout — pop-up modal, reason required. -->
   <div class="modal-backdrop" *ngIf="manualOpen()" (click)="manualOpen.set(false)">
@@ -66,7 +66,7 @@ import { PeriodService } from '../core/period.service';
   </div>`,
 })
 export class AttendanceComponent implements OnInit {
-  api = inject(ApiService); auth = inject(AuthService); period = inject(PeriodService);
+  api = inject(ApiService); apiUrl = apiUrl; auth = inject(AuthService); period = inject(PeriodService);
   day = signal<any>(null); employees = signal<any[]>([]); csv = ''; csvResult = signal<any>(null);
   enc: any = { employeeId: '', timeIn: '', timeOut: '', note: '' };
   manualOpen = signal(false); manualEmp = signal<any>(null); manualErr = signal('');
@@ -76,7 +76,7 @@ export class AttendanceComponent implements OnInit {
   async encode() { await this.api.post('/api/attendance/encode', { employeeId: this.enc.employeeId, date: this.period.date(), kind: 'in', time: this.enc.timeIn, note: this.enc.note }); await this.load(); }
   async encodeOut() { await this.api.post('/api/attendance/encode', { employeeId: this.enc.employeeId, date: this.period.date(), kind: 'out', time: this.enc.timeOut, note: this.enc.note }); await this.load(); }
   async times() { await this.api.post('/api/attendance/times', { employeeId: this.enc.employeeId, date: this.period.date(), timeIn: this.enc.timeIn, timeOut: this.enc.timeOut, note: this.enc.note }); await this.load(); }
-  downloadTemplate() { window.open('/api/attendance/template', '_blank'); }
+  downloadTemplate() { window.open(apiUrl('/api/attendance/template'), '_blank'); }
   async uploadCsv() { this.csvResult.set(await this.api.post('/api/attendance/csv', { csv: this.csv })); await this.load(); }
   async deleteEntry(g: any) {
     if (!confirm(`Delete this ${g.kind} entry (${g.employee_id}, ${new Date(g.occurred_at).toLocaleTimeString()})? The employee can then scan again for the same slot.`)) return;

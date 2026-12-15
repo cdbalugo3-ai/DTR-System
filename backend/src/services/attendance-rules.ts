@@ -20,7 +20,7 @@
 //   afternoon). Shown only as a small red circle badge, never a Late
 //   column or statistic. Out-of-window = red background (log) / light
 //   red background (DTR). The two marks are independent.
-import { hhmmToMinutes, manilaDateTime, minutesToDuration } from '../utils/time';
+import { hhmmToMinutes, manilaDateTime, minutesToDuration, isWeekend } from '../utils/time';
 
 export type AttendanceType = 'regular' | 'part-time' | 'guard';
 export type WorkSchedule = 'regular' | 'hs';
@@ -157,17 +157,22 @@ export function daySummary(date: string, type: AttendanceType, rawEntries: TimeE
 }
 
 export function monthSummary(year: number, month: number, type: AttendanceType,
-  entriesByDate: Map<string, TimeEntry[]>, slotsByDate: Map<string, GuardSlot[]> = new Map(), ws: WorkSchedule = 'regular') {
-  const days: ReturnType<typeof daySummary>[] = [];
+  entriesByDate: Map<string, TimeEntry[]>, slotsByDate: Map<string, GuardSlot[]> = new Map(), ws: WorkSchedule = 'regular',
+  holidays: Set<string> = new Set()) {
+  const days: (ReturnType<typeof daySummary> & { nonWorking: boolean; holiday: boolean })[] = [];
   const dim = new Date(Date.UTC(year, month, 0)).getUTCDate();
   for (let d = 1; d <= dim; d++) {
     const date = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    days.push(daySummary(date, type, entriesByDate.get(date) ?? [], slotsByDate.get(date) ?? [], ws));
+    const holiday = holidays.has(date);
+    // Weekends and holidays are non-working for Regular/Part-time.
+    // Guards work by declared duty slot, weekends included.
+    const nonWorking = type !== 'guard' && (isWeekend(date) || holiday);
+    days.push({ ...daySummary(date, type, entriesByDate.get(date) ?? [], slotsByDate.get(date) ?? [], ws), nonWorking, holiday });
   }
   return {
     year, month,
     presentDays: days.filter(d => d.countedPresent).length,
-    absentDays: days.filter(d => d.status === 'absent').length,
+    absentDays: days.filter(d => d.status === 'absent' && !d.nonWorking).length,
     totalMinutes: days.reduce((s, d) => s + d.totalMinutes, 0),
     actualMinutes: days.reduce((s, d) => s + d.actualMinutes, 0),
     days,

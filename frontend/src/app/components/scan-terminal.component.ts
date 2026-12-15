@@ -298,7 +298,9 @@ export class ScanTerminalComponent implements OnInit, OnDestroy {
         // the right. It closes by itself; "Scan next" closes it at once.
         const typeLabel: Record<string, string> = { morning_in: 'Morning Time In', morning_out: 'Morning Time Out', afternoon_in: 'Afternoon Time In', afternoon_out: 'Afternoon Time Out' };
         this.confirming.set({ employee: r.employee, message: r.message,
-          slotLabel: typeLabel[this.slot] || this.slot, time: new Date() });
+          slotLabel: r.slot ? (typeLabel[r.slot] || r.slot)
+            : (r.employee?.attendanceType === 'guard' ? (r.kind === 'in' ? 'Duty Time In' : 'Duty Time Out') : (r.kind === 'in' ? 'Time In' : 'Time Out')),
+          time: new Date() });
         this.countdown.set(this.confirmSeconds);
         clearTimeout(this.confirmTimer); clearInterval(this.countdownTimer);
         this.countdownTimer = setInterval(() => this.countdown.set(Math.max(0, this.countdown() - 1)), 1000);

@@ -54,6 +54,18 @@ async function main() {
   console.log('create guard user (linked to EMP-G01)', guard.status);
   const guardQr = await j(`/api/qr/create/${guardEmp.body.id}`, { method: 'POST', token });
   console.log('create guard QR', guardQr.status, !!guardQr.body.payload);
+  // Guard roster: guard-type employee can be declared; slot counts, and
+  // before the slot ends with no scan yet the guard is not-yet-recorded.
+  const manilaToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
+  const slot = await j('/api/guard-roster', { method: 'POST', token, body: { employeeId: guardEmp.body.id, date: manilaToday, startTime: '00:00', endTime: '24:00', post: 'Gate 1' } });
+  console.log('declare guard duty slot', slot.status);
+  if (slot.status !== 201) throw new Error('guard roster add failed: ' + JSON.stringify(slot.body));
+  const roster = await j(`/api/guard-roster?date=${manilaToday}`, { token });
+  if (!roster.body.some((s: any) => s.employee_id === guardEmp.body.id)) throw new Error('declared slot missing from roster list');
+  const ov0 = await j(`/api/attendance/overview?date=${manilaToday}`, { token });
+  const gRow = ov0.body.perEmployee.find((e: any) => e.id === guardEmp.body.id);
+  console.log('guard status before duty scan', gRow?.status);
+  if (gRow?.status !== 'not-yet-recorded') throw new Error('guard with declared slot should be not-yet-recorded before slot end, got ' + gRow?.status);
   const admin = await j('/api/auth/users', { method: 'POST', token, body: { username: 'admin1', fullName: 'Admin One', password: 'AdminPass123', role: 'admin' } });
   const aLogin = await j('/api/auth/login', { method: 'POST', body: { identifier: 'admin1', password: 'AdminPass123' } });
   const gLogin = await j('/api/auth/login', { method: 'POST', body: { identifier: 'guard1', password: 'GuardPass123' } });

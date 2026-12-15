@@ -21,12 +21,15 @@ rosterRouter.post('/', requireSuperuser, async (req, res) => {
   const db = getPool();
   const { employeeId, date, startTime, endTime, post } = req.body ?? {};
   if (!employeeId || !date || !startTime || !endTime) { res.status(400).json({ error: 'Guard, date, start and end are required.' }); return; }
-  if (endTime <= startTime) { res.status(400).json({ error: 'End time must be after start time. Overnight slots are not supported.' }); return; }
+  const mins = (v: string) => { const [h, m] = String(v).split(':').map(Number); return h * 60 + (m || 0); };
+  if (!/^([01]\d|2[0-4]):[0-5]\d$/.test(startTime) || !/^([01]\d|2[0-4]):[0-5]\d$/.test(endTime)) { res.status(400).json({ error: 'Start and end must be HH:MM, e.g. 08:00.' }); return; }
+  if (mins(endTime) <= mins(startTime)) { res.status(400).json({ error: 'End time must be after start time. Overnight slots are not supported.' }); return; }
+  const storedEnd = endTime === '24:00' ? '23:59:59' : endTime; // TIME columns/checks reject 24:00 in some engines
   const emp = await db.query('SELECT attendance_type FROM employees WHERE id=$1', [employeeId]);
   if (emp.rows[0]?.attendance_type !== 'guard') { res.status(400).json({ error: 'Only guard-type employees can be put on the roster.' }); return; }
   const { rows } = await db.query(
     'INSERT INTO guard_duty_slots(employee_id, slot_date, start_time, end_time, post, created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING *',
-    [employeeId, date, startTime, endTime, post || null, req.user!.id]);
+    [employeeId, date, startTime, storedEnd, post || null, req.user!.id]);
   await audit(db, req.user, 'Declared guard duty slot', 'guard_roster', rows[0].id, { employeeId, date, startTime, endTime });
   res.status(201).json(rows[0]);
 });

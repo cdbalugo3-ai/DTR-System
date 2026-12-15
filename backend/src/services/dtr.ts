@@ -27,7 +27,7 @@ export async function buildDtr(db: Db, employee: EmployeeRow, year: number, mont
       pmIn: pm?.timeIn ?? '', pmInLate: pm?.inLate ?? false, pmInOutOfWindow: pm?.inOutOfWindow ?? false,
       pmOut: pm?.timeOut ?? '', pmOutOutOfWindow: pm?.outOutOfWindow ?? false,
       creditedMinutes: d.totalMinutes, actualMinutes: d.actualMinutes,
-      remarks: d.status === 'absent' ? 'Absent' : d.presentNoLogout ? 'Present — no log out yet' : (isWeekend(d.date) ? 'Weekend' : ''),
+      remarks: d.nonWorking ? (d.holiday ? 'Holiday' : 'Weekend') : d.status === 'absent' ? 'Absent' : d.presentNoLogout ? 'Present — no log out yet' : '',
       dutySlot: '', status: d.status };
   });
   // Guard remarks carry the duty slot.

@@ -5,37 +5,37 @@ import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
 import { AuthService, Role } from './core/auth.service';
 
-interface NavItem { label: string; link: string; roles: Role[]; }
-interface NavGroup { label: string; items: NavItem[]; }
+interface NavItem { label: string; link: string; roles: Role[]; icon: string; }
+interface NavGroup { label: string; icon: string; items: NavItem[]; }
 
-// Sidebar navigation, grouped into collapsible sections (2026-12-12).
-// Grouping is presentation only: every item keeps its existing route and
-// its existing role visibility. A group with no items the signed-in role
-// may see is hidden entirely.
+// Sidebar navigation, grouped into collapsible dropdown sections
+// (user spec 2026-12-12, restored 2026-12-15). Grouping is
+// presentation only: every item keeps its route and role visibility.
+// A group with no items the signed-in role may see is hidden entirely.
 const NAV_GROUPS: NavGroup[] = [
-  { label: 'Employee Management', items: [
-    { label: 'Employees', link: '/employees', roles: ['admin', 'superuser'] },
-    { label: 'Departments', link: '/departments', roles: ['admin', 'superuser'] },
+  { label: 'Employee Management', icon: '👥', items: [
+    { label: 'Employees', icon: '👥', link: '/employees', roles: ['admin', 'superuser'] },
+    { label: 'Departments', icon: '🏢', link: '/departments', roles: ['admin', 'superuser'] },
   ] },
-  { label: 'Attendance Management', items: [
-    { label: 'Daily Attendance', link: '/attendance', roles: ['admin', 'superuser'] },
-    { label: 'QR Attendance', link: '/qr', roles: ['admin', 'superuser'] },
-    { label: 'Guard Duty Roster', link: '/guard-roster', roles: ['admin', 'superuser'] },
+  { label: 'Attendance Management', icon: '🗓', items: [
+    { label: 'Daily Attendance', icon: '🗓', link: '/attendance', roles: ['admin', 'superuser'] },
+    { label: 'QR Attendance', icon: '▦', link: '/qr', roles: ['admin', 'superuser'] },
+    { label: 'Guard Duty Roster', icon: '🛡', link: '/guard-roster', roles: ['admin', 'superuser'] },
   ] },
-  { label: 'QR Scanner', items: [
-    { label: 'Scan Terminal', link: '/scan', roles: ['guard', 'superuser'] },
+  { label: 'QR Scanner', icon: '▦', items: [
+    { label: 'Scan Terminal', icon: '▦', link: '/scan', roles: ['guard', 'superuser'] },
   ] },
-  { label: 'DTR & Corrections', items: [
-    { label: 'Generate DTR', link: '/dtr', roles: ['admin', 'superuser'] },
-    { label: 'Correction Requests', link: '/corrections', roles: ['superuser'] },
+  { label: 'DTR & Corrections', icon: '📄', items: [
+    { label: 'Generate DTR', icon: '📄', link: '/dtr', roles: ['admin', 'superuser'] },
+    { label: 'Correction Requests', icon: '✎', link: '/corrections', roles: ['superuser'] },
   ] },
-  { label: 'Reports & Logs', items: [
-    { label: 'Reports', link: '/reports', roles: ['admin', 'superuser'] },
-    { label: 'Activity Logs', link: '/activity', roles: ['admin', 'superuser'] },
+  { label: 'Reports & Logs', icon: '📊', items: [
+    { label: 'Reports', icon: '📊', link: '/reports', roles: ['admin', 'superuser'] },
+    { label: 'Activity Logs', icon: '🕐', link: '/activity', roles: ['admin', 'superuser'] },
   ] },
-  { label: 'Administration', items: [
-    { label: 'Users', link: '/users', roles: ['superuser'] },
-    { label: 'Settings', link: '/settings', roles: ['superuser'] },
+  { label: 'Administration', icon: '⚙', items: [
+    { label: 'Users', icon: '👤', link: '/users', roles: ['superuser'] },
+    { label: 'Settings', icon: '⚙', link: '/settings', roles: ['superuser'] },
   ] },
 ];
 
@@ -46,12 +46,14 @@ const NAV_GROUPS: NavGroup[] = [
   <ng-container *ngIf="auth.signedIn && !isScan; else outletOnly">
     <div class="topbar">
       <button class="menu-btn" (click)="drawer.set(!drawer())" aria-label="Open navigation">☰</button>
-      <strong>SMC DTR SYSTEM</strong>
+      <span class="topbar-date">🗓 {{todayLabel()}}</span>
+      <span class="topbar-spacer"></span><a routerLink="/activity" class="topbar-bell" title="Activity Log" *ngIf="auth.role==='admin' || auth.role==='superuser'">🔔</a>
+      <span class="user-pill"><span class="avatar">{{initials()}}</span> {{auth.user?.fullName}} <span class="role-badge">{{roleLabel()}}</span></span>
+      <a href="#" class="topbar-logout" (click)="auth.logout(); $event.preventDefault()">↪ Logout</a>
     </div>
     <div class="drawer-backdrop" *ngIf="drawer()" (click)="drawer.set(false)"></div>
     <nav class="sidebar" [class.open]="drawer()">
-      <div style="font-weight:700;padding:.5rem .7rem">SMC DTR SYSTEM</div>
-      <div style="font-size:.8rem;padding:0 .7rem .5rem;opacity:.8">{{auth.user?.fullName}} · {{auth.role}}<span *ngIf="auth.viewingAs"> (viewing as)</span></div>
+      <div class="sidebar-logo"><div class="logo-smc">SMC</div><div class="logo-sub">D T R&nbsp;&nbsp;S Y S T E M</div></div>
       <div *ngIf="auth.canViewAs" style="padding:0 .7rem .5rem">
         <label style="color:#fff;opacity:.8;margin:0">View as</label>
         <select [ngModel]="auth.role" (ngModelChange)="switchView($event)" style="margin-top:.2rem">
@@ -61,18 +63,23 @@ const NAV_GROUPS: NavGroup[] = [
           <option value="user">User</option>
         </select>
       </div>
-      <a routerLink="/dashboard" routerLinkActive="active" (click)="drawer.set(false)" *ngIf="auth.role==='admin' || auth.role==='superuser'">Dashboard</a>
-      <a routerLink="/no-access" routerLinkActive="active" (click)="drawer.set(false)" *ngIf="auth.role==='user'">No access</a>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="drawer.set(false)" *ngIf="auth.role==='admin' || auth.role==='superuser'"><span class="nav-icon">⌂</span> Dashboard</a>
+      <a routerLink="/no-access" routerLinkActive="active" (click)="drawer.set(false)" *ngIf="auth.role==='user'"><span class="nav-icon">⛔</span> No access</a>
       <ng-container *ngFor="let g of visibleGroups(); trackBy: trackGroup">
         <button class="nav-group-btn" [class.group-active]="groupActive(g)" (click)="toggleGroup(g.label)">
-          <span>{{g.label}}</span><span class="chev" [class.open]="isOpen(g.label)">▾</span>
+          <span><span class="nav-icon">{{g.icon}}</span> {{g.label}}</span><span class="chev" [class.open]="isOpen(g.label)">▾</span>
         </button>
         <div class="nav-submenu" [class.open]="isOpen(g.label)"><div class="nav-submenu-inner">
-          <a *ngFor="let i of g.items; trackBy: trackItem" [routerLink]="i.link" routerLinkActive="active" (click)="drawer.set(false)">{{i.label}}</a>
+          <a *ngFor="let i of g.items; trackBy: trackItem" [routerLink]="i.link" routerLinkActive="active" (click)="drawer.set(false)"><span class="nav-icon">{{i.icon}}</span> {{i.label}}</a>
         </div></div>
       </ng-container>
       <div class="sidebar-foot">
-        <a href="#" (click)="auth.logout(); $event.preventDefault()">Logout</a>
+        <div class="sidebar-user">
+          <span class="avatar">{{initials()}}</span>
+          <span><strong>{{auth.user?.fullName}}</strong><br><small>{{roleLabel()}}<span *ngIf="auth.viewingAs"> (viewing as)</span></small></span>
+        </div>
+        <a href="#" (click)="auth.logout(); $event.preventDefault()"><span class="nav-icon">↪</span> Logout</a>
+        <div class="sidebar-campus"><span>Saint Michael College of Hindang, Leyte, Inc.</span></div>
       </div>
     </nav>
     <div class="main"><router-outlet></router-outlet></div>
@@ -101,7 +108,7 @@ export class AppComponent {
     const role = this.auth.role;
     if (this.groupsCache?.role === role) return this.groupsCache.groups;
     const groups = !role ? [] : NAV_GROUPS
-      .map(g => ({ label: g.label, items: g.items.filter(i => i.roles.includes(role)) }))
+      .map(g => ({ label: g.label, icon: g.icon, items: g.items.filter(i => i.roles.includes(role)) }))
       .filter(g => g.items.length > 0);
     this.groupsCache = { role, groups };
     return groups;
@@ -121,6 +128,13 @@ export class AppComponent {
     const next = new Set(this.openGroups());
     next.add(owner.label);
     this.openGroups.set(next);
+  }
+  todayLabel(): string {
+    return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' });
+  }
+  roleLabel(): string { const r = this.auth.role || ''; return r.charAt(0).toUpperCase() + r.slice(1); }
+  initials(): string {
+    return (this.auth.user?.fullName || '?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
   }
   async switchView(role: string) {
     try {

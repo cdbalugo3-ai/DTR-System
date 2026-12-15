@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, AuthService } from '../core/auth.service';
+import { ApiService, AuthService, apiUrl } from '../core/auth.service';
 @Component({
   selector: 'app-employees', standalone: true, imports: [CommonModule, FormsModule],
   template: `
@@ -68,7 +68,7 @@ import { ApiService, AuthService } from '../core/auth.service';
   </div>`,
 })
 export class EmployeesComponent implements OnInit {
-  api = inject(ApiService); auth = inject(AuthService);
+  api = inject(ApiService); apiUrl = apiUrl; auth = inject(AuthService);
   list = signal<any[]>([]); depts = signal<any[]>([]); q = ''; err = signal(''); csv = ''; csvResult = signal<any>(null);
   photoPreview = signal(''); photoMsg = signal('');
   modalOpen = signal(false); tab = signal<'individual' | 'bulk'>('individual');
@@ -109,6 +109,6 @@ export class EmployeesComponent implements OnInit {
   async remove(e: any) { this.menuId.set(null); if (!confirm(`Delete ${e.full_name} (${e.employee_number})? This permanently removes their attendance records, QR code and roster entries.`)) return; await this.api.del(`/api/employees/${e.id}`); await this.load(); }
   async deactivate(e: any) { this.menuId.set(null); if (!confirm(`Deactivate ${e.full_name}?`)) return; await this.api.post(`/api/employees/${e.id}/deactivate`); await this.load(); }
   async reactivate(e: any) { this.menuId.set(null); await this.api.patch(`/api/employees/${e.id}`, { active: true }); await this.load(); }
-  downloadTemplate() { window.open('/api/employees/template', '_blank'); }
+  downloadTemplate() { window.open(apiUrl('/api/employees/template'), '_blank'); }
   async uploadCsv(preview: boolean) { this.csvResult.set(await this.api.post(`/api/employees/csv?preview=${preview ? 1 : 0}`, { csv: this.csv })); if (!preview) await this.load(); }
 }

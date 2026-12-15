@@ -18,6 +18,9 @@ import { correctionsRouter } from './routes/corrections';
 import { reportsRouter, miscRouter } from './routes/reports';
 export function createApp() {
   const app = express();
+  // Behind Render's proxy, req.ip should be the real client IP (used by
+  // the login attempt limit), not the proxy's.
+  app.set('trust proxy', 1);
   app.use(cors());
   app.use(express.json({ limit: '5mb' }));
   app.get('/api/health', (_req, res) => res.json({ ok: true, system: 'SMC DTR SYSTEM', timeZone: 'Asia/Manila' }));

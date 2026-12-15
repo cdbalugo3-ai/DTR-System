@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 export type Role = 'superuser' | 'admin' | 'guard' | 'user';
 export interface User { id: string; username: string; role: Role; fullName: string; employeeNumber?: string | null; viewAs?: boolean; originalRole?: Role; }
 @Injectable({ providedIn: 'root' })
@@ -58,6 +59,11 @@ export class AuthService {
   async forgot(identifier: string) { return this.http.post('/api/auth/forgot', { identifier }).toPromise(); }
   logout() { for (const k of ['smc_token','smc_user','smc_orig_token','smc_orig_user']) { localStorage.removeItem(k); sessionStorage.removeItem(k); } this.token = null; this.user = null; this.router.navigate(['/login']); }
 }
+// Prefix a relative API path with the environment's API base URL.
+// Development: '' (dev proxy). Production: the Render backend URL.
+export const apiUrl = (path: string): string => environment.apiBaseUrl + path;
+export const apiBaseInterceptor: HttpInterceptorFn = (req, next) =>
+  next(req.url.startsWith('/api') ? req.clone({ url: apiUrl(req.url) }) : req);
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = localStorage.getItem('smc_token') || sessionStorage.getItem('smc_token');
   return next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req);

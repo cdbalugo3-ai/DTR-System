@@ -1,0 +1,24 @@
+# Render blueprint — SMC DTR backend (free tier).
+# In Render: New + -> Blueprint -> connect the GitHub repo -> Apply.
+# Secrets are NOT in this file: enter them in the Render dashboard
+# (Environment tab) when prompted. Never commit real values.
+services:
+  - type: web
+    name: smc-dtr-backend
+    runtime: node
+    plan: free
+    region: singapore
+    branch: live
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: node dist/src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: QR_ENCRYPTION_KEY
+        sync: false

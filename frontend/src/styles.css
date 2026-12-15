@@ -145,3 +145,85 @@ tbody tr:hover{background:#faf6f6}
 .qr-card .qr-head{background:var(--maroon);color:#fff;padding:8px;font-weight:700;letter-spacing:.5px}
 .qr-card img{width:260px;height:260px;margin:10px auto}
 .qr-card .qr-details{font-size:11px;line-height:1.4}
+
+/* ===== Reference-image redesign (2026-12-15): topbar, sidebar logo/user
+   card, dashboard hero/stats/calendar/donut. Presentation only. ===== */
+.topbar{display:flex;align-items:center;gap:.8rem;position:fixed;top:0;left:248px;right:0;height:56px;padding:0 1.2rem;background:#fff;border-bottom:1px solid var(--line);z-index:25}
+.topbar-date{font-weight:600;color:var(--ink)}
+.topbar-spacer{flex:1}
+.user-pill{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem .25rem .3rem;font-weight:600;background:#fff}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--maroon);color:#fff;font-weight:700;font-size:.8rem;flex:none}
+.role-badge{background:#f7e3e3;color:var(--maroon);border-radius:999px;padding:.1rem .55rem;font-size:.75rem;font-weight:700}
+.topbar-logout{color:var(--maroon);font-weight:700;text-decoration:none}
+.menu-btn{display:none}
+.main{margin-top:56px}
+.main>*{max-width:1240px}
+.sidebar-logo{padding:.4rem .7rem .9rem}
+.logo-smc{font-size:2rem;font-weight:800;letter-spacing:.02em;line-height:1}
+.logo-sub{font-size:.72rem;letter-spacing:.34em;opacity:.85;margin-top:.25rem}
+.nav-icon{display:inline-block;width:1.35em;text-align:center}
+.sidebar-user{display:flex;gap:.6rem;align-items:center;background:rgba(255,255,255,.1);border-radius:12px;padding:.6rem .7rem;margin-bottom:.4rem}
+.sidebar-user small{opacity:.8}
+.sidebar-school{font-size:.72rem;opacity:.75;padding:.6rem .7rem 0;border-top:1px solid rgba(255,255,255,.18);margin-top:.5rem}
+@media(max-width:760px){
+  .topbar{left:0;background:linear-gradient(90deg,var(--maroon-dark),var(--maroon-deep));color:#fff}
+  .topbar-date{display:none}.user-pill{display:none}
+  .topbar-logout{color:#fff}
+  .menu-btn{display:block;background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer}
+  .main{margin-top:52px}
+}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:linear-gradient(100deg,#fff 30%,#f9ecec 70%,#f3dede);border:1px solid var(--line);border-radius:16px;padding:1.6rem 1.8rem;overflow:hidden}
+.hero h1{margin:0;font-size:2.4rem;line-height:1.12}
+.maroon-text{color:var(--maroon)}
+.hero-rule{width:56px;height:4px;background:var(--maroon);border-radius:2px;margin:.8rem 0}
+.hero-clock{margin:0;color:var(--muted);font-weight:600}
+.hero-logo{height:150px;width:auto;opacity:.95}
+@media(max-width:760px){.hero h1{font-size:1.7rem}.hero-logo{height:90px}}
+.dash-dayrow{display:flex;align-items:center;gap:.6rem;margin:1rem 0}
+.dash-dayrow input{max-width:220px}
+.stat-card{display:flex;gap:1rem;align-items:center}
+.stat-icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--maroon);color:#fff;font-size:1.3rem;flex:none}
+.stat-icon.check{background:#7a1515}.stat-icon.cross{background:#c0392b}
+.pct-pill{background:#f7e3e3;color:var(--maroon);border-radius:999px;padding:.05rem .5rem;font-size:.75rem;font-weight:700;vertical-align:middle}
+.muted{color:var(--muted)}
+.quick-actions{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1rem}
+.quick-actions button{background:#f9ecec;border-color:#efd9d9;color:var(--maroon);font-weight:600;border-radius:10px;padding:.65rem 1.1rem}
+.guard-strip{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem;padding:.85rem 1.2rem}
+.guard-strip a{color:var(--maroon);font-weight:700;text-decoration:none;white-space:nowrap}
+.dash-grid{display:grid;grid-template-columns:7fr 5fr;gap:1rem;margin-top:1rem}
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr}}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.cal-nav{font-weight:700}
+.cal-nav button{border:none;background:none;font-size:1.1rem;cursor:pointer;color:var(--maroon);padding:.1rem .4rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin-top:.6rem}
+.cal-dow span{text-align:center;background:#f9ecec;border-radius:8px;padding:.35rem 0;font-weight:600;font-size:.85rem}
+.cal-cell{min-height:58px;border-radius:10px;padding:.35rem;text-align:center;cursor:pointer}
+.cal-cell:hover{background:#faf3f3}
+.cal-cell.selected{outline:2px solid var(--maroon)}
+.cal-cell.muted-cell{opacity:.35;cursor:default}
+.cal-cell.weekend .cal-day{color:var(--muted)}
+.cal-day{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-weight:600}
+.cal-day.today{background:var(--maroon);color:#fff}
+.cal-dots{display:block;font-size:.72rem;font-weight:700}
+.dot-present{color:var(--maroon)}.dot-absent{color:#c0392b}
+.donut-wrap{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+.donut{width:170px;height:170px;transform:rotate(-90deg)}
+.donut text{transform:rotate(90deg);transform-origin:60px 60px}
+.donut-bg{fill:none;stroke:#eee3e3;stroke-width:17}
+.donut-seg{fill:none;stroke-width:17}
+.seg-present{stroke:var(--maroon)}
+.seg-absent{stroke:#c0392b}
+.donut-pct{font-size:1.35rem;font-weight:800;fill:var(--ink)}
+.donut-cap{font-size:.62rem;fill:var(--muted)}
+.donut-legend p{margin:.45rem 0;display:flex;align-items:center;gap:.45rem}
+.donut-legend strong{margin-left:auto;padding-left:1.2rem}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+/* Flat sidebar + hero photo, exact reference layout (2026-12-15). */
+.terminal-btn{border:1px solid rgba(255,255,255,.45);margin-top:.7rem}
+.sidebar-campus{margin:.8rem -.7rem -.7rem;padding:2.2rem .7rem .6rem;background:linear-gradient(180deg,transparent,rgba(40,0,0,.75)),url('assets/campus.jpg') center/cover;font-size:.72rem}
+.topbar-bell{text-decoration:none;font-size:1.05rem}
+.hero{padding:0;align-items:stretch}
+.hero>div:first-child{padding:1.6rem 1.8rem}
+.hero-photo{flex:1;min-height:190px;background:linear-gradient(90deg,#fdf3f3 0%,rgba(253,243,243,0) 45%),url('assets/campus.jpg') center/cover}
+@media(max-width:760px){.hero-photo{display:none}}
+.today-btn{border:none;cursor:pointer;font:inherit}

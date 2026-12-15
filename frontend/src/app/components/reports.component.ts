@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../core/auth.service';
+import { ApiService, apiUrl } from '../core/auth.service';
 import { PeriodService } from '../core/period.service';
 @Component({
   selector: 'app-reports', standalone: true, imports: [CommonModule, FormsModule],
@@ -15,7 +15,7 @@ import { PeriodService } from '../core/period.service';
       <div *ngIf="kind!=='daily'"><label>Month</label><input type="number" [(ngModel)]="month" min="1" max="12" style="max-width:80px"></div>
       <div *ngIf="kind==='daily'"><label>Day</label><input type="date" [ngModel]="period.date()" (ngModelChange)="period.setDate($event); load()" style="max-width:180px"></div>
       <div><button class="primary" (click)="load()">Load</button></div>
-      <a *ngIf="kind!=='daily'" [href]="'/api/reports/export.csv?year='+year+'&month='+month"><button>Export CSV</button></a>
+      <a *ngIf="kind!=='daily'" [href]="apiUrl('/api/reports/export.csv?year='+year+'&month='+month)"><button>Export CSV</button></a>
     </div>
   </div>
 
@@ -39,7 +39,7 @@ import { PeriodService } from '../core/period.service';
   </div>`,
 })
 export class ReportsComponent implements OnInit {
-  api = inject(ApiService); period = inject(PeriodService);
+  api = inject(ApiService); apiUrl = apiUrl; period = inject(PeriodService);
   kind = 'monthly'; year = new Date().getFullYear(); month = new Date().getMonth() + 1;
   data = signal<any>(null);
   async ngOnInit() { this.year = this.period.year(); this.month = this.period.month(); await this.load(); }

@@ -16,6 +16,10 @@ export function parsePayload(payload: string): { employeeNumber: string; token: 
   return m ? { employeeNumber: m[1], token: m[2] } : null;
 }
 function key(): Buffer {
+  // Fail closed online: never encrypt QR tokens with the known dev key.
+  if (process.env.NODE_ENV === 'production' && !process.env.QR_ENCRYPTION_KEY) {
+    throw new Error('QR_ENCRYPTION_KEY is not set. Set it in the hosting dashboard (Render > Environment).');
+  }
   const secret = process.env.QR_ENCRYPTION_KEY || 'dev-only-qr-key-change-in-production';
   return crypto.scryptSync(secret, 'smc-dtr-qr', 32);
 }

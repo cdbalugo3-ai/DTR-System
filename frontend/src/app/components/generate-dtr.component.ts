@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../core/auth.service';
+import { ApiService, apiUrl } from '../core/auth.service';
 import { PeriodService } from '../core/period.service';
 @Component({
   selector: 'app-dtr', standalone: true, imports: [CommonModule, FormsModule],
@@ -15,11 +15,11 @@ import { PeriodService } from '../core/period.service';
     <h3>All Employees</h3>
     <button class="primary" (click)="all()">Create DTR</button>
     <button (click)="summary()">Generate Summary</button>
-    <a [href]="'/api/dtr/summary.csv?year='+year+'&month='+month"><button>Export Summary CSV</button></a>
+    <a [href]="apiUrl('/api/dtr/summary.csv?year='+year+'&month='+month)"><button>Export Summary CSV</button></a>
     <h3>Individual Employee</h3>
     <select [(ngModel)]="oneId"><option *ngFor="let e of employees()" [value]="e.id">{{e.full_name}}</option></select>
     <button class="primary" (click)="one()">Create DTR</button>
-    <a *ngIf="oneId" [href]="'/api/dtr/employee/'+oneId+'.csv?year='+year+'&month='+month"><button>Export CSV</button></a>
+    <a *ngIf="oneId" [href]="apiUrl('/api/dtr/employee/'+oneId+'.csv?year='+year+'&month='+month)"><button>Export CSV</button></a>
     <h3>Bulk Create</h3>
     <div *ngFor="let e of employees()"><label style="display:flex;gap:.4rem"><input type="checkbox" [(ngModel)]="e._sel" style="width:auto"> {{e.full_name}}</label></div>
     <button class="primary" (click)="bulk()">Generate selected sheets</button>
@@ -53,7 +53,7 @@ import { PeriodService } from '../core/period.service';
   </div>`,
 })
 export class GenerateDtrComponent implements OnInit {
-  api = inject(ApiService); period = inject(PeriodService);
+  api = inject(ApiService); apiUrl = apiUrl; period = inject(PeriodService);
   year = new Date().getFullYear(); month = new Date().getMonth() + 1;
   employees = signal<any[]>([]); oneId = ''; sheets = signal<any[]>([]); summaryRows = signal<any[] | null>(null);
   async ngOnInit() { this.employees.set(await this.api.get('/api/employees')); this.oneId = this.employees()[0]?.id || ''; this.year = this.period.year(); this.month = this.period.month(); }

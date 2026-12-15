@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
-import { authInterceptor } from './app/core/auth.service';
+import { authInterceptor, apiBaseInterceptor } from './app/core/auth.service';
 bootstrapApplication(AppComponent, {
-  providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor]))],
+  providers: [provideRouter(routes), provideHttpClient(withInterceptors([apiBaseInterceptor, authInterceptor]))],
 }).catch(e => console.error(e));

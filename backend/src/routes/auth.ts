@@ -4,6 +4,26 @@ import { hashPassword, verifyPassword, passwordMeetsPolicy } from '../utils/pass
 import { authenticate, requireSuperuser, requireSuperuserOrViewAs, signToken } from '../middleware/auth';
 import { audit } from '../utils/helpers';
 export const authRouter = Router();
+// Login attempt limit: once the system is online, anyone can reach the
+// sign-in page, so repeated wrong passwords for the same account from the
+// same connection are paused. Keyed by IP + identifier so one person's
+// mistakes (or an attacker elsewhere) don't lock out the whole school.
+const LOGIN_MAX_FAILURES = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const loginFailures = new Map<string, { count: number; firstAt: number }>();
+function loginKey(req: any, identifier: string) { return `${req.ip || 'unknown'}|${identifier.toLowerCase()}`; }
+function loginBlocked(key: string): boolean {
+  const entry = loginFailures.get(key);
+  if (!entry) return false;
+  if (Date.now() - entry.firstAt > LOGIN_WINDOW_MS) { loginFailures.delete(key); return false; }
+  return entry.count >= LOGIN_MAX_FAILURES;
+}
+function recordLoginFailure(key: string) {
+  const now = Date.now();
+  const entry = loginFailures.get(key);
+  if (!entry || now - entry.firstAt > LOGIN_WINDOW_MS) loginFailures.set(key, { count: 1, firstAt: now });
+  else entry.count += 1;
+}
 authRouter.get('/status', async (_req, res) => {
   const { rows } = await getPool().query('SELECT COUNT(*)::int AS n FROM users');
   res.json({ setupRequired: rows[0].n === 0 });
@@ -25,12 +45,15 @@ authRouter.post('/login', async (req, res) => {
   const db = getPool();
   const { identifier, password, rememberMe } = req.body ?? {};
   if (!identifier || !password) { res.status(400).json({ error: 'Username or employee number and password are required.' }); return; }
+  const key = loginKey(req, String(identifier).trim());
+  if (loginBlocked(key)) { res.status(429).json({ error: 'Too many failed sign-in attempts. Wait 15 minutes, then try again.' }); return; }
   const { rows } = await db.query('SELECT * FROM users WHERE username=$1 OR employee_number=$1', [String(identifier).trim()]);
   const u = rows[0];
-  if (!u) { res.status(401).json({ error: 'No account was found for that username or employee number' }); return; }
+  if (!u) { recordLoginFailure(key); res.status(401).json({ error: 'No account was found for that username or employee number' }); return; }
   if (!u.active) { res.status(403).json({ error: 'This account has been deactivated. Contact the Superuser.' }); return; }
   if (!u.password_hash) { res.status(401).json({ error: 'No password has been set for this account yet. Contact the Superuser.' }); return; }
-  if (!(await verifyPassword(password, u.password_hash))) { res.status(401).json({ error: 'Wrong password' }); return; }
+  if (!(await verifyPassword(password, u.password_hash))) { recordLoginFailure(key); res.status(401).json({ error: 'Wrong password' }); return; }
+  loginFailures.delete(key);
   // User accounts exist so every employee has an account (and a QR). They
   // have no system access for now — employees scan at the terminal instead.
   if (u.role === 'user') { res.status(403).json({ error: 'This account has no system access yet. It is for QR purposes only.' }); return; }
